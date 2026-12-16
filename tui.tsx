@@ -397,7 +397,7 @@ export default Plugin.define({
     }
 
     const renderFooter = () => (
-      <box flexDirection="row" gap={0}>
+      <box flexDirection="row" gap={0} justifyContent="flex-end" width="100%">
         <For each={topSegments()}>
           {(segment) => (
             <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
