@@ -3,7 +3,7 @@
 OpenCode Go quota meter on its own full-width single line above the OpenCode v2 prompt (chat area): compact bars with an elapsed-time **pace marker**, remaining quota, headroom / over-pace indicator, and inline reset countdowns.
 
 ```text
-5h ▁┃▁▁▁▁  100% 4h 10m  wk ▄▁┃▁▁▁  88% 4d 10h  mo ▄┃▁▁▁▁  91% 26d 18h
+5h ░┃░░░░  100% 4h 10m  wk █░┃░░░  88% 4d 10h  mo █┃░░░░  91% 26d 18h
 ```
 
 ## Features

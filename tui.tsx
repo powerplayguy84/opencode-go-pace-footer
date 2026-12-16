@@ -294,7 +294,7 @@ export default Plugin.define({
         .slice(0, 1)
     })
 
-    // Compact agy-style meter: half-height bars, filled = used, white ┃ = elapsed-time pace marker.
+    // Compact agy-style meter: full-height bars, filled = used, white ┃ = elapsed-time pace marker.
     const barRuns = (row: Row) => {
       const cellsCount = layout().cells
       if (cellsCount <= 0) return []
@@ -304,8 +304,8 @@ export default Plugin.define({
       const fillColor = remainingColor(row)
       const cells = Array.from({ length: cellsCount }, (_, index) => {
         if (index === markerIndex) return { glyph: "┃", color: base() }
-        if (index < usedCells) return { glyph: "▄", color: fillColor }
-        return { glyph: "▁", color: muted() }
+        if (index < usedCells) return { glyph: "█", color: fillColor }
+        return { glyph: "░", color: muted() }
       })
       const runs: Array<{ text: string; color: string }> = []
       for (const cell of cells) {
@@ -380,7 +380,7 @@ export default Plugin.define({
         }
         return `${head}\n  on pace for reset`
       })
-      return `${lines.join("\n")}\n\nBar: ▄ used, ▁ left, ┃ pace marker (window time elapsed). Fill behind ┃ = under pace, fill past ┃ = over pace. ⇣ = headroom, ⇡ = over pace.`
+      return `${lines.join("\n")}\n\nBar: █ used, ░ left, ┃ pace marker (window time elapsed). Fill behind ┃ = under pace, fill past ┃ = over pace. ⇣ = headroom, ⇡ = over pace.`
     }
 
     const showDetails = () => {
