@@ -267,8 +267,20 @@ export default Plugin.define({
     process.on?.("SIGWINCH", onResize)
 
     type Layout = { cells: number; all: boolean; rem: boolean; arrow: boolean; prefix: boolean }
+    const isHome = () => {
+      try {
+        return context.ui.router.current()?.type === "home"
+      } catch {
+        return false
+      }
+    }
     const layout = createMemo<Layout>(() => {
       const width = columns()
+      if (isHome()) {
+        if (width >= 88) return { cells: 5, all: false, rem: true, arrow: true, prefix: true }
+        if (width >= 64) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
+        return { cells: 0, all: false, rem: true, arrow: true, prefix: false }
+      }
       if (width >= 165) return { cells: 10, all: true, rem: true, arrow: false, prefix: true }
       if (width >= 145) return { cells: 8, all: true, rem: true, arrow: false, prefix: true }
       if (width >= 130) return { cells: 6, all: true, rem: true, arrow: false, prefix: true }

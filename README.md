@@ -60,6 +60,8 @@ Uninstall by removing the plugin (`opencode plugin remove opencode-go-pace-foote
 
 "Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The footer updates on terminal resize.
 
+The initial/new-chat screen also uses the compact single-window layout (tightest window only); full responsive bars appear once you're in a session.
+
 ## How the numbers work
 
 - Each window's elapsed share is derived from its reset time and its fixed length: 5 hours for rolling, 7 days for weekly, and one calendar month for monthly.
