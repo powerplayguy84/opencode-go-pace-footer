@@ -2,7 +2,7 @@
 /** OpenCode Go quota meter and pace marker in the prompt footer (chat area). */
 import { Plugin } from "@opencode/plugin/tui"
 import { Database } from "bun:sqlite"
-import { createEffect, createMemo, createSignal, For } from "solid-js"
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -240,6 +240,10 @@ export default Plugin.define({
     const success = () => pick(feedback().success, "#7fd37f")
     const warning = () => pick(feedback().warning, "#ffcc66")
     const danger = () => pick(feedback().error, "#ff6b6b")
+    const info = () => pick(feedback().info, "#6bb8ff")
+    const faint = () => context.theme?.text?.faint ?? muted()
+    const dialogBg = () => context.theme?.background?.raised?.base ?? "#1e1e1e"
+    const dialogBorder = () => context.theme?.border?.base ?? "#555555"
 
     // Same thresholds as agy-powerline: caution at 30% remaining, danger at 10%.
     const remainingColor = (row: Row) =>
@@ -295,8 +299,7 @@ export default Plugin.define({
     })
 
     // Compact agy-style meter: full-height bars, filled = used, white ┃ = elapsed-time pace marker.
-    const barRuns = (row: Row) => {
-      const cellsCount = layout().cells
+    const barRunsFor = (row: Row, cellsCount: number) => {
       if (cellsCount <= 0) return []
       const usedCells = row.used > 0 ? Math.max(1, Math.round((row.used / 100) * cellsCount)) : 0
       const marker = Math.round((row.elapsedPct / 100) * cellsCount)
@@ -315,6 +318,7 @@ export default Plugin.define({
       }
       return runs
     }
+    const barRuns = (row: Row) => barRunsFor(row, layout().cells)
     const pctText = (row: Row) => `${String(Math.round(row.remainingPct)).padStart(4)}%`
     const arrowText = (row: Row) => {
       const mark = paceMark(row)
@@ -383,9 +387,117 @@ export default Plugin.define({
       return `${lines.join("\n")}\n\nBar: █ used, ░ left, ┃ pace marker (window time elapsed). Fill behind ┃ = under pace, fill past ┃ = over pace. ⇣ = headroom, ⇡ = over pace.`
     }
 
+    const dialogBarCells = () => (columns() >= 80 ? 14 : columns() >= 64 ? 10 : 8)
+
+    const renderDetails = () => {
+      const current = rows()
+      return (
+        <box
+          flexDirection="column"
+          gap={1}
+          width="100%"
+          padding={1}
+          border
+          borderStyle="rounded"
+          borderColor={dialogBorder()}
+          backgroundColor={dialogBg()}
+          title=" OpenCode Go · usage & pace "
+          titleColor={info()}
+        >
+          <Show
+            when={current.length > 0}
+            fallback={
+              <box flexDirection="column" gap={1}>
+                <text fg={errorText() ? danger() : muted()}>
+                  {errorText() ? `Could not load usage: ${errorText()}` : "No OpenCode Go usage data yet."}
+                </text>
+                <text fg={faint()}>Check that an OpenCode Go credential is connected, then click the line again.</text>
+              </box>
+            }
+          >
+            <For each={current}>
+              {(row) => {
+                const over = row.paceDelta >= 0.5
+                const under = row.paceDelta <= -0.5
+                const headroom = Math.round(-row.paceDelta)
+                const excess = Math.round(row.paceDelta)
+                const paceColor = () =>
+                  row.status === "rate-limited"
+                    ? danger()
+                    : over
+                      ? row.remainingPct <= 30
+                        ? danger()
+                        : warning()
+                      : under
+                        ? success()
+                        : muted()
+                const paceLabel = () =>
+                  row.status === "rate-limited" ? "rate limited" : over ? "over pace" : under ? "under pace" : "on pace"
+                const paceDetail = () =>
+                  row.status === "rate-limited"
+                    ? " (no headroom)"
+                    : over
+                      ? ` (slow down ${paceMark(row)})`
+                      : under
+                        ? ` (${paceMark(row)} headroom)`
+                        : " (on track for reset)"
+                return (
+                  <box flexDirection="column" gap={0}>
+                    <text>
+                      <span style={{ fg: remainingColor(row) }}>
+                        <b>{row.label}</b>
+                      </span>
+                      {"  "}
+                      <For each={barRunsFor(row, dialogBarCells())}>
+                        {(run) => <span style={{ fg: run.color }}>{run.text}</span>}
+                      </For>
+                      {"  "}
+                      <span style={{ fg: remainingColor(row) }}>
+                        <b>{`${Math.round(row.remainingPct)}%`}</b>
+                      </span>
+                      <span style={{ fg: muted() }}>{" left"}</span>
+                      <span style={{ fg: faint() }}>{`  ·  resets in ${humanize(row.remaining)}`}</span>
+                    </text>
+                    <text fg={muted()}>
+                      {`  ${Math.round(row.used)}% used · ${Math.round(row.elapsedPct)}% elapsed · `}
+                      <span style={{ fg: paceColor() }}>
+                        <b>{paceLabel()}</b>
+                      </span>
+                      <span style={{ fg: muted() }}>{paceDetail()}</span>
+                    </text>
+                  </box>
+                )
+              }}
+            </For>
+            <box flexDirection="row" justifyContent="space-between">
+              <text fg={faint()}>
+                <span style={{ fg: success() }}>{"█"}</span>
+                {" used  "}
+                <span style={{ fg: muted() }}>{"░"}</span>
+                {" left  "}
+                <span style={{ fg: base() }}>{"┃"}</span>
+                {" elapsed  "}
+                <span style={{ fg: success() }}>{"⇣"}</span>
+                {" headroom  "}
+                <span style={{ fg: warning() }}>{"⇡"}</span>
+                {" over"}
+              </text>
+              <text fg={faint()}>
+                <span style={{ fg: info() }}>{"esc"}</span>
+                {" close"}
+              </text>
+            </box>
+          </Show>
+        </box>
+      )
+    }
+
     const showDetails = () => {
       const dialog = context.ui.dialog as any
-      if (typeof dialog.alert === "function") {
+      if (typeof dialog.show === "function") {
+        dialog.set?.({ size: "large", centered: true })
+        dialog.show(renderDetails)
+      } else if (typeof dialog.alert === "function") {
         const result = dialog.alert({ title: "OpenCode Go usage & pace", message: details() })
         if (result && typeof result.catch === "function") result.catch(() => undefined)
       } else {
