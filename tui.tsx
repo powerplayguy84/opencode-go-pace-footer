@@ -266,7 +266,7 @@ export default Plugin.define({
     process.stdout.on?.("resize", onResize)
     process.on?.("SIGWINCH", onResize)
 
-    type Layout = { cells: number; all: boolean; rem: boolean; arrow: boolean }
+    type Layout = { cells: number; all: boolean; arrow: boolean }
     const isHome = () => {
       try {
         return context.ui.router.current()?.type === "home"
@@ -277,14 +277,14 @@ export default Plugin.define({
     const layout = createMemo<Layout>(() => {
       const width = columns()
       // This slot is its own full-width row above the prompt, so the bar can use the width.
-      if (width >= 170) return { cells: 10, all: true, rem: true, arrow: false }
-      if (width >= 150) return { cells: 8, all: true, rem: true, arrow: false }
-      if (width >= 135) return { cells: 6, all: true, rem: true, arrow: false }
-      if (width >= 115) return { cells: 4, all: true, rem: true, arrow: false }
-      if (width >= 95) return { cells: 3, all: true, rem: true, arrow: false }
-      if (width >= 72) return { cells: 5, all: false, rem: true, arrow: true }
-      if (width >= 56) return { cells: 3, all: false, rem: true, arrow: true }
-      return { cells: 0, all: false, rem: true, arrow: true }
+      if (width >= 170) return { cells: 10, all: true, arrow: false }
+      if (width >= 150) return { cells: 8, all: true, arrow: false }
+      if (width >= 135) return { cells: 6, all: true, arrow: false }
+      if (width >= 115) return { cells: 4, all: true, arrow: false }
+      if (width >= 95) return { cells: 3, all: true, arrow: false }
+      if (width >= 72) return { cells: 5, all: false, arrow: true }
+      if (width >= 56) return { cells: 3, all: false, arrow: true }
+      return { cells: 0, all: false, arrow: true }
     })
     const shownRows = createMemo(() => {
       const current = rows()
@@ -315,10 +315,7 @@ export default Plugin.define({
       }
       return runs
     }
-    const pctText = (row: Row) => {
-      const pct = `${String(Math.round(row.remainingPct)).padStart(4)}%`
-      return layout().rem ? `${pct} rem` : pct
-    }
+    const pctText = (row: Row) => `${String(Math.round(row.remainingPct)).padStart(4)}%`
     const arrowText = (row: Row) => {
       const mark = paceMark(row)
       return layout().arrow && mark.length > 0 ? ` ${mark}` : ""
@@ -335,7 +332,7 @@ export default Plugin.define({
         if (arrow) {
           segments.push({ text: arrow, color: row.paceDelta >= 0.5 ? warning() : muted() })
         }
-        segments.push({ text: ` ↻ ${humanize(row.remaining)}`, color: muted() })
+        segments.push({ text: ` ${humanize(row.remaining)}`, color: muted() })
       })
       if (current.some((row) => row.status === "rate-limited")) {
         segments.push({ text: " (!)", color: danger() })
