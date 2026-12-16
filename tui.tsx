@@ -433,14 +433,7 @@ export default Plugin.define({
                         : muted()
                 const paceLabel = () =>
                   row.status === "rate-limited" ? "rate limited" : over ? "over pace" : under ? "under pace" : "on pace"
-                const paceDetail = () =>
-                  row.status === "rate-limited"
-                    ? " (no headroom)"
-                    : over
-                      ? ` (slow down ${paceMark(row)})`
-                      : under
-                        ? ` (${paceMark(row)} headroom)`
-                        : " (on track for reset)"
+
                 return (
                   <box flexDirection="column" gap={0}>
                     <text>
@@ -463,7 +456,23 @@ export default Plugin.define({
                       <span style={{ fg: paceColor() }}>
                         <b>{paceLabel()}</b>
                       </span>
-                      <span style={{ fg: muted() }}>{paceDetail()}</span>
+                      <Show
+                        when={row.status === "rate-limited"}
+                        fallback={
+                          <Show
+                            when={over || under}
+                            fallback={<span style={{ fg: muted() }}>{" (on track for reset)"}</span>}
+                          >
+                            <span style={{ fg: muted() }}>{over ? " (slow down " : " ("}</span>
+                            <span style={{ fg: paceColor() }}>
+                              <b>{paceMark(row)}</b>
+                            </span>
+                            <span style={{ fg: muted() }}>{over ? ")" : " headroom)"}</span>
+                          </Show>
+                        }
+                      >
+                        <span style={{ fg: muted() }}>{" (no headroom)"}</span>
+                      </Show>
                     </text>
                   </box>
                 )
