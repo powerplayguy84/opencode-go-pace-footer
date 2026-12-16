@@ -387,7 +387,7 @@ export default Plugin.define({
       return `${lines.join("\n")}\n\nBar: █ used, ░ left, ┃ pace marker (window time elapsed). Fill behind ┃ = under pace, fill past ┃ = over pace. ⇣ = headroom, ⇡ = over pace.`
     }
 
-    const dialogBarCells = () => (columns() >= 80 ? 14 : columns() >= 64 ? 10 : 8)
+    const dialogBarCells = () => Math.max(8, Math.min(32, columns() - 78))
 
     const renderDetails = () => {
       const current = rows()
@@ -443,21 +443,23 @@ export default Plugin.define({
                         : " (on track for reset)"
                 return (
                   <box flexDirection="column" gap={0}>
-                    <text>
-                      <span style={{ fg: remainingColor(row) }}>
-                        <b>{row.label}</b>
-                      </span>
-                      {"  "}
-                      <For each={barRunsFor(row, dialogBarCells())}>
-                        {(run) => <span style={{ fg: run.color }}>{run.text}</span>}
-                      </For>
-                      {"  "}
-                      <span style={{ fg: remainingColor(row) }}>
-                        <b>{`${Math.round(row.remainingPct)}%`}</b>
-                      </span>
-                      <span style={{ fg: muted() }}>{" left"}</span>
-                      <span style={{ fg: faint() }}>{`  ·  resets in ${humanize(row.remaining)}`}</span>
-                    </text>
+                    <box flexDirection="row" justifyContent="space-between">
+                      <text>
+                        <span style={{ fg: remainingColor(row) }}>
+                          <b>{row.label}</b>
+                        </span>
+                        {"  "}
+                        <For each={barRunsFor(row, dialogBarCells())}>
+                          {(run) => <span style={{ fg: run.color }}>{run.text}</span>}
+                        </For>
+                        {"  "}
+                        <span style={{ fg: remainingColor(row) }}>
+                          <b>{`${Math.round(row.remainingPct)}%`}</b>
+                        </span>
+                        <span style={{ fg: muted() }}>{" left"}</span>
+                      </text>
+                      <text fg={faint()}>{`resets in ${humanize(row.remaining)}`}</text>
+                    </box>
                     <text fg={muted()}>
                       {`  ${Math.round(row.used)}% used · ${Math.round(row.elapsedPct)}% elapsed · `}
                       <span style={{ fg: paceColor() }}>
@@ -495,8 +497,8 @@ export default Plugin.define({
     const showDetails = () => {
       const dialog = context.ui.dialog as any
       if (typeof dialog.show === "function") {
-        dialog.set?.({ size: "large", centered: true })
         dialog.show(renderDetails)
+        dialog.set?.({ size: "xlarge", centered: true })
       } else if (typeof dialog.alert === "function") {
         const result = dialog.alert({ title: "OpenCode Go usage & pace", message: details() })
         if (result && typeof result.catch === "function") result.catch(() => undefined)
