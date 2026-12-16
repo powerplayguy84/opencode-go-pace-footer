@@ -60,7 +60,7 @@ Uninstall by removing the plugin (`opencode plugin remove opencode-go-pace-foote
 
 "Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The footer updates on terminal resize. Thresholds leave room for the cwd, session context/usage widget, and keyboard shortcut hints that share the footer row.
 
-The initial/new-chat screen always uses the compact single-window layout (tightest window only); full responsive bars appear once you're in a session. Text runs use `wrapMode="none"` so the footer never breaks a bar or reset label across lines.
+The plugin stays hidden on the initial/new-chat screen and registers its footer slot only once you're in a session. Text runs use `wrapMode="none"` so the footer never breaks a bar or reset label across lines.
 
 ## How the numbers work
 

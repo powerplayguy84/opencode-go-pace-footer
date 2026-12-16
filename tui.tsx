@@ -2,7 +2,7 @@
 /** OpenCode Go quota meter and pace marker in the prompt footer (chat area). */
 import { Plugin } from "@opencode/plugin/tui"
 import { Database } from "bun:sqlite"
-import { createMemo, createSignal, For, Show } from "solid-js"
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -276,11 +276,6 @@ export default Plugin.define({
     }
     const layout = createMemo<Layout>(() => {
       const width = columns()
-      if (isHome()) {
-        if (width >= 88) return { cells: 5, all: false, rem: true, arrow: true, prefix: true }
-        if (width >= 64) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
-        return { cells: 0, all: false, rem: true, arrow: true, prefix: false }
-      }
       // The footer shares its row with the cwd, context/usage widgets, and shortcuts,
       // so the thresholds leave headroom for them instead of using the whole terminal width.
       if (width >= 170) return { cells: 10, all: true, rem: true, arrow: false, prefix: true }
@@ -434,10 +429,21 @@ export default Plugin.define({
       </box>
     )
 
-    const unregister = context.ui.slot({
-      append: "prompt.footer.status",
-      render: renderFooter,
-    })
+    let unregister: (() => void) | undefined
+    const syncSlot = () => {
+      if (isHome()) {
+        unregister?.()
+        unregister = undefined
+        return
+      }
+      if (!unregister) {
+        unregister = context.ui.slot({
+          append: "prompt.footer.status",
+          render: renderFooter,
+        })
+      }
+    }
+    createEffect(syncSlot)
 
     const tickTimer = setInterval(() => setTick((value) => value + 1), 30_000)
     const refreshTimer = setInterval(() => void refresh(), 60_000)
@@ -452,7 +458,7 @@ export default Plugin.define({
       process.off?.("SIGWINCH", onResize)
       stopSwitched()
       stopUpdated()
-      unregister()
+      unregister?.()
     }
   },
 })
