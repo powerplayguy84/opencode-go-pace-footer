@@ -1,6 +1,6 @@
 # opencode-go-pace-footer
 
-OpenCode Go quota meter in the OpenCode v2 prompt footer (chat area): compact bars with an elapsed-time **pace marker**, remaining quota, headroom / over-pace indicator, and reset countdowns aligned under each bar.
+OpenCode Go quota meter on its own full-width line above the OpenCode v2 prompt (chat area): compact bars with an elapsed-time **pace marker**, remaining quota, headroom / over-pace indicator, and reset countdowns aligned under each bar.
 
 ```text
 go 5h ░┃░░░░ 100% rem · wk █░┃░░░ 88% rem · mo █┃░░░░ 91% rem
@@ -15,7 +15,7 @@ go 5h ░┃░░░░ 100% rem · wk █░┃░░░ 88% rem · mo █┃�
 - **Headroom / over-pace arrows** (`⇣24%` / `⇡3%`) in narrow layouts and in the detail dialog: how many percentage points you can spend right now and stay on pace, or how far over pace you are.
 - **Reset countdowns** (`↻ 4h 10m`) aligned directly under each bar column.
 - **Responsive** to terminal width and live resizes.
-- **Click the footer** to open a detail dialog with remaining/used/elapsed percentages, reset countdown, and pace explanation.
+- **Click the line** to open a detail dialog with remaining/used/elapsed percentages, reset countdown, and pace explanation.
 - **Reads your existing OpenCode Console sign-in** from the local v2 database — OAuth device sign-in or API key. No extra config or token copying.
 - **No telemetry.** The only network call is the OpenCode Go usage endpoint. Credentials are read locally and never printed.
 
@@ -51,16 +51,17 @@ Uninstall by removing the plugin (`opencode plugin remove opencode-go-pace-foote
 | Terminal width | Display |
 | --- | --- |
 | ≥170 cols | all 3 windows, 10-cell bars, `% rem` |
-| ≥148 cols | all 3 windows, 8-cell bars, `% rem` |
-| ≥141 cols | all 3 windows, 6-cell bars, `% rem` |
-| ≥123 cols | all 3 windows, 4-cell bars, `%` only |
-| ≥100 cols | tightest window only, 5-cell bar, `% rem`, headroom arrow |
-| ≥78 cols | tightest window only, 3-cell bar, `% rem`, headroom arrow |
-| <78 cols | tightest window only, text (`wk 88% rem ⇣24%`) |
+| ≥150 cols | all 3 windows, 8-cell bars, `% rem` |
+| ≥135 cols | all 3 windows, 6-cell bars, `% rem` |
+| ≥115 cols | all 3 windows, 4-cell bars, `% rem` |
+| ≥95 cols | all 3 windows, 3-cell bars, `% rem` |
+| ≥72 cols | tightest window only, 5-cell bar, `% rem`, headroom arrow |
+| ≥56 cols | tightest window only, 3-cell bar, `% rem`, headroom arrow |
+| <56 cols | tightest window only, text (`wk 88% rem ⇣24%`) |
 
-"Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The footer updates on terminal resize. Thresholds leave room for the cwd, session context/usage widget, and keyboard shortcut hints that share the footer row.
+"Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The line updates on terminal resize and uses the `session.composer.top` slot, so it spans the full prompt width instead of sharing the status footer row with the cwd, context widget, and shortcuts.
 
-The plugin stays hidden on the initial/new-chat screen and registers its footer slot only once you're in a session. Text runs use `wrapMode="none"` so the footer never breaks a bar or reset label across lines.
+The plugin stays hidden on the initial/new-chat screen and registers its slot only once you're in a session. Text runs use `wrapMode="none"` so the line never breaks a bar or reset label across lines.
 
 ## How the numbers work
 

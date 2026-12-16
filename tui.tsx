@@ -276,14 +276,14 @@ export default Plugin.define({
     }
     const layout = createMemo<Layout>(() => {
       const width = columns()
-      // The footer shares its row with the cwd, context/usage widgets, and shortcuts,
-      // so the thresholds leave headroom for them instead of using the whole terminal width.
+      // This slot is its own full-width row above the prompt, so the bar can use the width.
       if (width >= 170) return { cells: 10, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 148) return { cells: 8, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 141) return { cells: 6, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 123) return { cells: 4, all: true, rem: false, arrow: false, prefix: true }
-      if (width >= 100) return { cells: 5, all: false, rem: true, arrow: true, prefix: true }
-      if (width >= 78) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
+      if (width >= 150) return { cells: 8, all: true, rem: true, arrow: false, prefix: true }
+      if (width >= 135) return { cells: 6, all: true, rem: true, arrow: false, prefix: true }
+      if (width >= 115) return { cells: 4, all: true, rem: true, arrow: false, prefix: true }
+      if (width >= 95) return { cells: 3, all: true, rem: true, arrow: false, prefix: true }
+      if (width >= 72) return { cells: 5, all: false, rem: true, arrow: true, prefix: true }
+      if (width >= 56) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
       return { cells: 0, all: false, rem: true, arrow: true, prefix: false }
     })
     const shownRows = createMemo(() => {
@@ -438,7 +438,7 @@ export default Plugin.define({
       }
       if (!unregister) {
         unregister = context.ui.slot({
-          append: "prompt.footer.status",
+          append: "session.composer.top",
           render: renderFooter,
         })
       }
