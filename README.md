@@ -1,0 +1,79 @@
+# opencode-go-pace-footer
+
+OpenCode Go quota meter in the OpenCode v2 prompt footer (chat area): compact bars with an elapsed-time **pace marker**, remaining quota, headroom / over-pace indicator, and reset countdowns aligned under each bar.
+
+```text
+go 5h ░┃░░░░ 100% rem · wk █░┃░░░ 88% rem · mo █┃░░░░ 91% rem
+   ↻ 4h 10m               ↻ 4d 10h              ↻ 26d 18h
+```
+
+## Features
+
+- **5-hour, weekly, and monthly OpenCode Go windows** in one compact footer block — no sidebar needed.
+- **Pace marker** (`┃`): sits at the share of the window that has elapsed. Fill **behind** the marker means you are using quota slower than time is passing (safe headroom); fill **past** the marker means you are over sustainable pace and should slow down.
+- **Remaining quota** (`% rem`) with color thresholds: green normally, yellow at ≤30% remaining, red at ≤10% remaining or when rate-limited.
+- **Headroom / over-pace arrows** (`⇣24%` / `⇡3%`) in narrow layouts and in the detail dialog: how many percentage points you can spend right now and stay on pace, or how far over pace you are.
+- **Reset countdowns** (`↻ 4h 10m`) aligned directly under each bar column.
+- **Responsive** to terminal width and live resizes.
+- **Click the footer** to open a detail dialog with remaining/used/elapsed percentages, reset countdown, and pace explanation.
+- **Reads your existing OpenCode Console sign-in** from the local v2 database — OAuth device sign-in or API key. No extra config or token copying.
+- **No telemetry.** The only network call is the OpenCode Go usage endpoint. Credentials are read locally and never printed.
+
+Inspired by [agy-powerline](https://github.com/wassim-azi/agy-powerline)'s quota pace marker.
+
+## Requirements
+
+- OpenCode **v2** (tested on v2.5.1) with TUI plugins (`@opencode/plugin/tui`).
+- An active **OpenCode Go** subscription / Console sign-in connected in OpenCode via `/connect`.
+- OpenCode's data directory is read from `~/.local/share/opencode/` by default (`OPENCODE_DATA_DIR` / `XDG_DATA_HOME` are respected; `OPENCODE_DB` can point directly at a database file).
+
+## Install
+
+From GitHub:
+
+```sh
+opencode plugin add github:powerplayguy84/opencode-go-pace-footer
+```
+
+Or clone it into OpenCode's local plugin directory:
+
+```sh
+git clone https://github.com/powerplayguy84/opencode-go-pace-footer \
+  ~/.config/opencode/plugins/opencode-go-pace-footer
+```
+
+Then restart OpenCode, or run `/reload` in the TUI.
+
+Uninstall by removing the plugin (`opencode plugin remove opencode-go-pace-footer` or delete the cloned folder) and restarting.
+
+## Responsive layout
+
+| Terminal width | Display |
+| --- | --- |
+| ≥165 cols | all 3 windows, 10-cell bars, `% rem` |
+| ≥145 cols | all 3 windows, 8-cell bars, `% rem` |
+| ≥130 cols | all 3 windows, 6-cell bars, `% rem` |
+| ≥108 cols | all 3 windows, 4-cell bars, `%` only |
+| ≥88 cols | tightest window only, 5-cell bar, `% rem`, headroom arrow |
+| ≥64 cols | tightest window only, 3-cell bar, `% rem`, headroom arrow |
+| <64 cols | tightest window only, text (`wk 88% rem ⇣24%`) |
+
+"Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The footer updates on terminal resize.
+
+## How the numbers work
+
+- Each window's elapsed share is derived from its reset time and its fixed length: 5 hours for rolling, 7 days for weekly, and one calendar month for monthly.
+- `used%` is the API's `percent`. `remaining% = 100 - used%`.
+- `paceDelta = used% - elapsed%` (percentage points). Negative means under pace (`⇣` headroom); positive means over pace (`⇡`).
+- The detail dialog translates that into "you can spend up to X% more now and still be on pace" or "slow down by about X% to last until reset".
+- Usage is fetched from `https://opencode.ai/inference/go/v1/usage` (falling back to `https://opencode.ai/zen/go/v1/usage`) every 60 seconds; relative times and the pace marker recompute every 30 seconds.
+
+## Privacy
+
+- Reads credentials read-only from the `credential` table where `integration_id = 'opencode'` in the local OpenCode SQLite database.
+- Sends the credential only to the OpenCode usage endpoint (`opencode.ai`) with the standard org header.
+- Writes nothing to the database, no analytics, no external requests.
+
+## License
+
+[MIT](LICENSE)
