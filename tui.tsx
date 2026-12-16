@@ -465,9 +465,9 @@ export default Plugin.define({
                           >
                             <span style={{ fg: muted() }}>{over ? " (slow down " : " ("}</span>
                             <span style={{ fg: paceColor() }}>
-                              <b>{paceMark(row)}</b>
+                              <b>{paceMark(row).slice(0, 1)}</b>
                             </span>
-                            <span style={{ fg: muted() }}>{over ? ")" : " headroom)"}</span>
+                            <span style={{ fg: muted() }}>{`${paceMark(row).slice(1)}${over ? ")" : " headroom)"}`}</span>
                           </Show>
                         }
                       >
