@@ -50,17 +50,17 @@ Uninstall by removing the plugin (`opencode plugin remove opencode-go-pace-foote
 
 | Terminal width | Display |
 | --- | --- |
-| ≥165 cols | all 3 windows, 10-cell bars, `% rem` |
-| ≥145 cols | all 3 windows, 8-cell bars, `% rem` |
-| ≥130 cols | all 3 windows, 6-cell bars, `% rem` |
-| ≥108 cols | all 3 windows, 4-cell bars, `%` only |
-| ≥88 cols | tightest window only, 5-cell bar, `% rem`, headroom arrow |
-| ≥64 cols | tightest window only, 3-cell bar, `% rem`, headroom arrow |
-| <64 cols | tightest window only, text (`wk 88% rem ⇣24%`) |
+| ≥170 cols | all 3 windows, 10-cell bars, `% rem` |
+| ≥148 cols | all 3 windows, 8-cell bars, `% rem` |
+| ≥141 cols | all 3 windows, 6-cell bars, `% rem` |
+| ≥123 cols | all 3 windows, 4-cell bars, `%` only |
+| ≥100 cols | tightest window only, 5-cell bar, `% rem`, headroom arrow |
+| ≥78 cols | tightest window only, 3-cell bar, `% rem`, headroom arrow |
+| <78 cols | tightest window only, text (`wk 88% rem ⇣24%`) |
 
-"Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The footer updates on terminal resize.
+"Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The footer updates on terminal resize. Thresholds leave room for the cwd, session context/usage widget, and keyboard shortcut hints that share the footer row.
 
-The initial/new-chat screen also uses the compact single-window layout (tightest window only); full responsive bars appear once you're in a session.
+The initial/new-chat screen always uses the compact single-window layout (tightest window only); full responsive bars appear once you're in a session. Text runs use `wrapMode="none"` so the footer never breaks a bar or reset label across lines.
 
 ## How the numbers work
 

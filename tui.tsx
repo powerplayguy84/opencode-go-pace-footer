@@ -281,12 +281,14 @@ export default Plugin.define({
         if (width >= 64) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
         return { cells: 0, all: false, rem: true, arrow: true, prefix: false }
       }
-      if (width >= 165) return { cells: 10, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 145) return { cells: 8, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 130) return { cells: 6, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 108) return { cells: 4, all: true, rem: false, arrow: false, prefix: true }
-      if (width >= 88) return { cells: 5, all: false, rem: true, arrow: true, prefix: true }
-      if (width >= 64) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
+      // The footer shares its row with the cwd, context/usage widgets, and shortcuts,
+      // so the thresholds leave headroom for them instead of using the whole terminal width.
+      if (width >= 170) return { cells: 10, all: true, rem: true, arrow: false, prefix: true }
+      if (width >= 148) return { cells: 8, all: true, rem: true, arrow: false, prefix: true }
+      if (width >= 141) return { cells: 6, all: true, rem: true, arrow: false, prefix: true }
+      if (width >= 123) return { cells: 4, all: true, rem: false, arrow: false, prefix: true }
+      if (width >= 100) return { cells: 5, all: false, rem: true, arrow: true, prefix: true }
+      if (width >= 78) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
       return { cells: 0, all: false, rem: true, arrow: true, prefix: false }
     })
     const shownRows = createMemo(() => {
@@ -418,14 +420,14 @@ export default Plugin.define({
         <box flexDirection="row" gap={0}>
           <For each={topSegments()}>
             {(segment) => (
-              <text fg={segment.color} onMouseUp={showDetails}>
+              <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
                 {segment.text}
               </text>
             )}
           </For>
         </box>
         <Show when={shownRows().length > 0}>
-          <text fg={muted()} onMouseUp={showDetails}>
+          <text wrapMode="none" fg={muted()} onMouseUp={showDetails}>
             {resetLine()}
           </text>
         </Show>
