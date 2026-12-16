@@ -266,7 +266,7 @@ export default Plugin.define({
     process.stdout.on?.("resize", onResize)
     process.on?.("SIGWINCH", onResize)
 
-    type Layout = { cells: number; all: boolean; rem: boolean; arrow: boolean; prefix: boolean }
+    type Layout = { cells: number; all: boolean; rem: boolean; arrow: boolean }
     const isHome = () => {
       try {
         return context.ui.router.current()?.type === "home"
@@ -277,14 +277,14 @@ export default Plugin.define({
     const layout = createMemo<Layout>(() => {
       const width = columns()
       // This slot is its own full-width row above the prompt, so the bar can use the width.
-      if (width >= 170) return { cells: 10, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 150) return { cells: 8, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 135) return { cells: 6, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 115) return { cells: 4, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 95) return { cells: 3, all: true, rem: true, arrow: false, prefix: true }
-      if (width >= 72) return { cells: 5, all: false, rem: true, arrow: true, prefix: true }
-      if (width >= 56) return { cells: 3, all: false, rem: true, arrow: true, prefix: false }
-      return { cells: 0, all: false, rem: true, arrow: true, prefix: false }
+      if (width >= 170) return { cells: 10, all: true, rem: true, arrow: false }
+      if (width >= 150) return { cells: 8, all: true, rem: true, arrow: false }
+      if (width >= 135) return { cells: 6, all: true, rem: true, arrow: false }
+      if (width >= 115) return { cells: 4, all: true, rem: true, arrow: false }
+      if (width >= 95) return { cells: 3, all: true, rem: true, arrow: false }
+      if (width >= 72) return { cells: 5, all: false, rem: true, arrow: true }
+      if (width >= 56) return { cells: 3, all: false, rem: true, arrow: true }
+      return { cells: 0, all: false, rem: true, arrow: true }
     })
     const shownRows = createMemo(() => {
       const current = rows()
@@ -326,7 +326,6 @@ export default Plugin.define({
     const topSegments = createMemo(() => {
       const current = shownRows()
       const segments: Array<{ text: string; color: string }> = []
-      if (layout().prefix) segments.push({ text: "go ", color: muted() })
       current.forEach((row, index) => {
         if (index > 0) segments.push({ text: " · ", color: muted() })
         segments.push({ text: row.label.padEnd(LABEL_WIDTH), color: remainingColor(row) })
