@@ -2,7 +2,7 @@
 /** OpenCode Go quota meter and pace marker in the prompt footer (chat area). */
 import { Plugin } from "@opencode/plugin/tui"
 import { Database } from "bun:sqlite"
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js"
+import { createEffect, createMemo, createSignal, For } from "solid-js"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -323,7 +323,6 @@ export default Plugin.define({
       const mark = paceMark(row)
       return layout().arrow && mark.length > 0 ? ` ${mark}` : ""
     }
-    const columnWidth = (row: Row) => LABEL_WIDTH + layout().cells + pctText(row).length + arrowText(row).length
     const topSegments = createMemo(() => {
       const current = shownRows()
       const segments: Array<{ text: string; color: string }> = []
@@ -337,6 +336,7 @@ export default Plugin.define({
         if (arrow) {
           segments.push({ text: arrow, color: row.paceDelta >= 0.5 ? warning() : muted() })
         }
+        segments.push({ text: ` ↻ ${humanize(row.remaining)}`, color: muted() })
       })
       if (current.some((row) => row.status === "rate-limited")) {
         segments.push({ text: " (!)", color: danger() })
@@ -345,19 +345,6 @@ export default Plugin.define({
         segments.push({ text: errorText() ? "n/a" : "…", color: muted() })
       }
       return segments
-    })
-    const resetLine = createMemo(() => {
-      const current = shownRows()
-      if (current.length === 0) return ""
-      const prefix = layout().prefix ? " ".repeat(3) : ""
-      const blocks = current.map((row) => {
-        const available = Math.max(1, columnWidth(row) - LABEL_WIDTH)
-        let reset = `↻ ${humanize(row.remaining)}`
-        if (reset.length > available) reset = `↻${humanize(row.remaining)}`
-        if (reset.length > available) reset = reset.slice(0, available)
-        return " ".repeat(LABEL_WIDTH) + reset.padEnd(available)
-      })
-      return prefix + blocks.join("   ")
     })
 
     const refresh = async () => {
@@ -411,21 +398,14 @@ export default Plugin.define({
     }
 
     const renderFooter = () => (
-      <box flexDirection="column" gap={0}>
-        <box flexDirection="row" gap={0}>
-          <For each={topSegments()}>
-            {(segment) => (
-              <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
-                {segment.text}
-              </text>
-            )}
-          </For>
-        </box>
-        <Show when={shownRows().length > 0}>
-          <text wrapMode="none" fg={muted()} onMouseUp={showDetails}>
-            {resetLine()}
-          </text>
-        </Show>
+      <box flexDirection="row" gap={0}>
+        <For each={topSegments()}>
+          {(segment) => (
+            <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
+              {segment.text}
+            </text>
+          )}
+        </For>
       </box>
     )
 

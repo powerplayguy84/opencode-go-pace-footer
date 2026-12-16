@@ -1,10 +1,9 @@
 # opencode-go-pace-footer
 
-OpenCode Go quota meter on its own full-width line above the OpenCode v2 prompt (chat area): compact bars with an elapsed-time **pace marker**, remaining quota, headroom / over-pace indicator, and reset countdowns aligned under each bar.
+OpenCode Go quota meter on its own full-width single line above the OpenCode v2 prompt (chat area): compact bars with an elapsed-time **pace marker**, remaining quota, headroom / over-pace indicator, and inline reset countdowns.
 
 ```text
-go 5h ░┃░░░░ 100% rem · wk █░┃░░░ 88% rem · mo █┃░░░░ 91% rem
-   ↻ 4h 10m               ↻ 4d 10h              ↻ 26d 18h
+go 5h ░┃░░░░ 100% rem ↻ 4h 10m · wk █░┃░░░ 88% rem ↻ 4d 10h · mo █┃░░░░ 91% rem ↻ 26d 18h
 ```
 
 ## Features
@@ -13,7 +12,7 @@ go 5h ░┃░░░░ 100% rem · wk █░┃░░░ 88% rem · mo █┃�
 - **Pace marker** (`┃`): sits at the share of the window that has elapsed. Fill **behind** the marker means you are using quota slower than time is passing (safe headroom); fill **past** the marker means you are over sustainable pace and should slow down.
 - **Remaining quota** (`% rem`) with color thresholds: green normally, yellow at ≤30% remaining, red at ≤10% remaining or when rate-limited.
 - **Headroom / over-pace arrows** (`⇣24%` / `⇡3%`) in narrow layouts and in the detail dialog: how many percentage points you can spend right now and stay on pace, or how far over pace you are.
-- **Reset countdowns** (`↻ 4h 10m`) aligned directly under each bar column.
+- **Reset countdowns** (`↻ 4h 10m`) inline right after each window's percentage, all on one line.
 - **Responsive** to terminal width and live resizes.
 - **Click the line** to open a detail dialog with remaining/used/elapsed percentages, reset countdown, and pace explanation.
 - **Reads your existing OpenCode Console sign-in** from the local v2 database — OAuth device sign-in or API key. No extra config or token copying.
