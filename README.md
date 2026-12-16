@@ -49,16 +49,12 @@ Uninstall by removing the plugin (`opencode plugin remove opencode-go-pace-foote
 
 | Terminal width | Display |
 | --- | --- |
-| ≥170 cols | all 3 windows, 10-cell bars |
-| ≥150 cols | all 3 windows, 8-cell bars |
-| ≥135 cols | all 3 windows, 6-cell bars |
-| ≥115 cols | all 3 windows, 4-cell bars |
-| ≥95 cols | all 3 windows, 3-cell bars |
+| ≥95 cols | all 3 windows; bars grow to fill the full terminal width |
 | ≥72 cols | tightest window only, 5-cell bar, headroom arrow |
 | ≥56 cols | tightest window only, 3-cell bar, headroom arrow |
 | <56 cols | tightest window only, text (`wk 88% ⇣24%`) |
 
-"Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The line is right-aligned, updates on terminal resize, and uses the `session.composer.top` slot, so it spans the full prompt width instead of sharing the status footer row with the cwd, context widget, and shortcuts.
+"Tightest" is the window with the least quota remaining, breaking ties by the highest over-pace delta. The line updates on terminal resize and uses the `session.composer.top` slot, so it spans the full prompt width instead of sharing the status footer row with the cwd, context widget, and shortcuts.
 
 The plugin stays hidden on the initial/new-chat screen and registers its slot only once you're in a session. Text runs use `wrapMode="none"` so the line never breaks a bar or reset label across lines.
 

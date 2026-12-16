@@ -278,24 +278,32 @@ export default Plugin.define({
         return false
       }
     }
-    const layout = createMemo<Layout>(() => {
-      const width = columns()
-      // This slot is its own full-width row above the prompt, so the bar can use the width.
-      if (width >= 170) return { cells: 10, all: true, arrow: false }
-      if (width >= 150) return { cells: 8, all: true, arrow: false }
-      if (width >= 135) return { cells: 6, all: true, arrow: false }
-      if (width >= 115) return { cells: 4, all: true, arrow: false }
-      if (width >= 95) return { cells: 3, all: true, arrow: false }
-      if (width >= 72) return { cells: 5, all: false, arrow: true }
-      if (width >= 56) return { cells: 3, all: false, arrow: true }
-      return { cells: 0, all: false, arrow: true }
-    })
+    const ALL_WINDOWS_MIN_WIDTH = 95
+    // The composer slot keeps 2 columns of padding on each side of the line.
+    const SLOT_PADDING = 4
     const shownRows = createMemo(() => {
       const current = rows()
-      if (layout().all || current.length <= 1) return current
+      if (columns() >= ALL_WINDOWS_MIN_WIDTH || current.length <= 1) return current
       return [...current]
         .sort((a, b) => a.remainingPct - b.remainingPct || b.paceDelta - a.paceDelta)
         .slice(0, 1)
+    })
+    const layout = createMemo<Layout>(() => {
+      const width = columns()
+      // This slot is its own full-width row above the prompt, so size the bars to fill it.
+      if (width >= ALL_WINDOWS_MIN_WIDTH) {
+        const current = shownRows()
+        if (current.length === 0) return { cells: 8, all: true, arrow: false }
+        const usable = Math.max(24, width - SLOT_PADDING)
+        const overhead =
+          current.reduce((sum, row) => sum + LABEL_WIDTH + 5 + 1 + humanize(row.remaining).length, 0) +
+          Math.max(0, current.length - 1) * 2
+        const cells = Math.max(3, Math.floor((usable - overhead) / current.length))
+        return { cells, all: true, arrow: false }
+      }
+      if (width >= 72) return { cells: 5, all: false, arrow: true }
+      if (width >= 56) return { cells: 3, all: false, arrow: true }
+      return { cells: 0, all: false, arrow: true }
     })
 
     // Compact agy-style meter: full-height bars, filled = used, white ┃ = elapsed-time pace marker.
