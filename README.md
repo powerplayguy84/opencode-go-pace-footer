@@ -14,7 +14,7 @@ OpenCode Go quota meter on its own full-width single line above the OpenCode v2 
 - **Headroom / over-pace arrows** (`⇣24%` / `⇡3%`) in narrow layouts and in the detail dialog: how many percentage points you can spend right now and stay on pace, or how far over pace you are.
 - **Reset countdowns** (`4h 10m`) inline right after each window's percentage, all on one line.
 - **Responsive** to terminal width and live resizes.
-- **Click the line** to open a colored detail dialog with bars, remaining/used/elapsed percentages, reset countdown, and pace explanation.
+- **Click the line** to open a colored detail dialog with bars, remaining/used/elapsed percentages, reset countdown, pace explanation, and a per-window forecast at current pace.
 - **Reads your existing OpenCode Console sign-in** from the local v2 database — OAuth device sign-in or API key. No extra config or token copying.
 - **No telemetry.** The only network call is the OpenCode Go usage endpoint. Credentials are read locally and never printed.
 

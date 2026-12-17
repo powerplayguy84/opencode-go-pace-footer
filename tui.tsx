@@ -433,6 +433,19 @@ export default Plugin.define({
                         : muted()
                 const paceLabel = () =>
                   row.status === "rate-limited" ? "rate limited" : over ? "over pace" : under ? "under pace" : "on pace"
+                const forecastView = () => {
+                  if (row.used <= 0) return { text: "0% used by reset, 100% left", color: success() }
+                  if (row.elapsedPct < 1) return { text: "too early to project", color: muted() }
+                  const projected = row.used / (row.elapsedPct / 100)
+                  if (!Number.isFinite(projected)) return { text: "too early to project", color: muted() }
+                  const shown = projected > 999 ? ">999%" : `${Math.round(projected)}%`
+                  if (projected > 100) return { text: `${shown} used by reset (over limit)`, color: danger() }
+                  const left = Math.max(0, Math.round(100 - projected))
+                  return {
+                    text: `${shown} used by reset, ${left}% left`,
+                    color: left <= 10 ? danger() : left <= 30 ? warning() : success(),
+                  }
+                }
 
                 return (
                   <box flexDirection="column" gap={0}>
@@ -473,6 +486,10 @@ export default Plugin.define({
                       >
                         <span style={{ fg: muted() }}>{" (no headroom)"}</span>
                       </Show>
+                    </text>
+                    <text fg={faint()}>
+                      {"  at current pace: "}
+                      <span style={{ fg: forecastView().color }}>{forecastView().text}</span>
                     </text>
                   </box>
                 )
