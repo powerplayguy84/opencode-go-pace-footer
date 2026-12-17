@@ -312,9 +312,15 @@ export default Plugin.define({
       const usedCells = row.used > 0 ? Math.max(1, Math.round((row.used / 100) * cellsCount)) : 0
       const marker = Math.round((row.elapsedPct / 100) * cellsCount)
       const markerIndex = Math.max(0, Math.min(cellsCount - 1, marker))
+      const forecast = forecastOf(row)
+      const forecastIndex =
+        forecast.kind !== "early" && forecast.projected > 0
+          ? Math.max(0, Math.min(cellsCount - 1, Math.round((forecast.projected / 100) * cellsCount)))
+          : -1
       const fillColor = remainingColor(row)
       const cells = Array.from({ length: cellsCount }, (_, index) => {
         if (index === markerIndex) return { glyph: "┃", color: base() }
+        if (index === forecastIndex) return { glyph: "│", color: info() }
         if (index < usedCells) return { glyph: "█", color: fillColor }
         return { glyph: "░", color: muted() }
       })
@@ -508,15 +514,16 @@ export default Plugin.define({
                 <span style={{ fg: muted() }}>{"░"}</span>
                 {" left  "}
                 <span style={{ fg: base() }}>{"┃"}</span>
-                {" elapsed  "}
+                {" pace  "}
+                <span style={{ fg: info() }}>{"│"}</span>
+                {" forecast  "}
                 <span style={{ fg: success() }}>{"⇣"}</span>
-                {" headroom  "}
+                {" head  "}
                 <span style={{ fg: warning() }}>{"⇡"}</span>
                 {" over"}
               </text>
               <text fg={faint()}>
                 <span style={{ fg: info() }}>{"esc"}</span>
-                {" close"}
               </text>
             </box>
           </Show>
@@ -537,42 +544,15 @@ export default Plugin.define({
       }
     }
 
-    const forecastLine = createMemo(() => {
-      const current = rows()
-      if (current.length === 0) return ""
-      const format = (row: Row) => {
-        const forecast = forecastOf(row)
-        if (forecast.kind === "early") return `${row.label} —`
-        const shown = forecast.projected > 999 ? ">999" : String(Math.round(forecast.projected))
-        return `${row.label} ${shown}%`
-      }
-      const usable = Math.max(16, columns() - 4)
-      const full = `forecast at current pace: ${current.map(format).join(" · ")} used by reset`
-      if (full.length <= usable) return full
-      const monthly = current.find((row) => row.key === "monthly")
-      if (!monthly) return ""
-      const compact = `forecast at current pace: ${format(monthly)} used by reset`
-      return compact.length <= usable ? compact : ""
-    })
-
     const renderFooter = () => (
-      <box flexDirection="column" gap={0} width="100%">
-        <box flexDirection="row" gap={0} justifyContent="flex-end" width="100%">
-          <For each={topSegments()}>
-            {(segment) => (
-              <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
-                {segment.text}
-              </text>
-            )}
-          </For>
-        </box>
-        <Show when={forecastLine()}>
-          <box flexDirection="row" gap={0} justifyContent="flex-end" width="100%">
-            <text wrapMode="none" fg={info()} onMouseUp={showDetails}>
-              {forecastLine()}
+      <box flexDirection="row" gap={0} justifyContent="flex-end" width="100%">
+        <For each={topSegments()}>
+          {(segment) => (
+            <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
+              {segment.text}
             </text>
-          </box>
-        </Show>
+          )}
+        </For>
       </box>
     )
 
