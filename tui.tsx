@@ -258,6 +258,14 @@ export default Plugin.define({
       if (row.paceDelta <= -0.5) return `⇣${Math.round(-row.paceDelta)}%`
       return ""
     }
+    const forecastOf = (row: Row) => {
+      if (row.used <= 0) return { kind: "ok" as const, projected: 0, left: 100 }
+      if (row.elapsedPct < 1) return { kind: "early" as const, projected: 0, left: 100 }
+      const projected = row.used / (row.elapsedPct / 100)
+      if (!Number.isFinite(projected)) return { kind: "early" as const, projected: 0, left: 100 }
+      if (projected > 100) return { kind: "over" as const, projected, left: 0 }
+      return { kind: "ok" as const, projected, left: Math.max(0, 100 - projected) }
+    }
     // Responsive layout: shrink the bars, drop "rem", then fall back to the tightest window.
     const currentColumns = () => {
       const out = process.stdout.columns
@@ -434,13 +442,11 @@ export default Plugin.define({
                 const paceLabel = () =>
                   row.status === "rate-limited" ? "rate limited" : over ? "over pace" : under ? "under pace" : "on pace"
                 const forecastView = () => {
-                  if (row.used <= 0) return { text: "0% used by reset, 100% left", color: success() }
-                  if (row.elapsedPct < 1) return { text: "too early to project", color: muted() }
-                  const projected = row.used / (row.elapsedPct / 100)
-                  if (!Number.isFinite(projected)) return { text: "too early to project", color: muted() }
-                  const shown = projected > 999 ? ">999%" : `${Math.round(projected)}%`
-                  if (projected > 100) return { text: `${shown} used by reset (over limit)`, color: danger() }
-                  const left = Math.max(0, Math.round(100 - projected))
+                  const forecast = forecastOf(row)
+                  if (forecast.kind === "early") return { text: "too early to project", color: muted() }
+                  const shown = forecast.projected > 999 ? ">999%" : `${Math.round(forecast.projected)}%`
+                  if (forecast.kind === "over") return { text: `${shown} used by reset (over limit)`, color: danger() }
+                  const left = Math.round(forecast.left)
                   return {
                     text: `${shown} used by reset, ${left}% left`,
                     color: left <= 10 ? danger() : left <= 30 ? warning() : success(),
@@ -531,15 +537,42 @@ export default Plugin.define({
       }
     }
 
+    const forecastLine = createMemo(() => {
+      const current = rows()
+      if (current.length === 0) return ""
+      const format = (row: Row) => {
+        const forecast = forecastOf(row)
+        if (forecast.kind === "early") return `${row.label} —`
+        const shown = forecast.projected > 999 ? ">999" : String(Math.round(forecast.projected))
+        return `${row.label} ${shown}%`
+      }
+      const usable = Math.max(16, columns() - 4)
+      const full = `forecast at current pace: ${current.map(format).join(" · ")} used by reset`
+      if (full.length <= usable) return full
+      const monthly = current.find((row) => row.key === "monthly")
+      if (!monthly) return ""
+      const compact = `forecast at current pace: ${format(monthly)} used by reset`
+      return compact.length <= usable ? compact : ""
+    })
+
     const renderFooter = () => (
-      <box flexDirection="row" gap={0} justifyContent="flex-end" width="100%">
-        <For each={topSegments()}>
-          {(segment) => (
-            <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
-              {segment.text}
+      <box flexDirection="column" gap={0} width="100%">
+        <box flexDirection="row" gap={0} justifyContent="flex-end" width="100%">
+          <For each={topSegments()}>
+            {(segment) => (
+              <text wrapMode="none" fg={segment.color} onMouseUp={showDetails}>
+                {segment.text}
+              </text>
+            )}
+          </For>
+        </box>
+        <Show when={forecastLine()}>
+          <box flexDirection="row" gap={0} justifyContent="flex-end" width="100%">
+            <text wrapMode="none" fg={info()} onMouseUp={showDetails}>
+              {forecastLine()}
             </text>
-          )}
-        </For>
+          </box>
+        </Show>
       </box>
     )
 

@@ -13,6 +13,7 @@ OpenCode Go quota meter on its own full-width single line above the OpenCode v2 
 - **Remaining quota** (`%`) with color thresholds: green normally, yellow at ≤30% remaining, red at ≤10% remaining or when rate-limited.
 - **Headroom / over-pace arrows** (`⇣24%` / `⇡3%`) in narrow layouts and in the detail dialog: how many percentage points you can spend right now and stay on pace, or how far over pace you are.
 - **Reset countdowns** (`4h 10m`) inline right after each window's percentage, all on one line.
+- **Forecast line** (`forecast at current pace: 5h 4% · wk 32% · mo 65% used by reset`) in a distinct info color below the meter; narrow layouts fall back to the monthly window only.
 - **Responsive** to terminal width and live resizes.
 - **Click the line** to open a colored detail dialog with bars, remaining/used/elapsed percentages, reset countdown, pace explanation, and a per-window forecast at current pace.
 - **Reads your existing OpenCode Console sign-in** from the local v2 database — OAuth device sign-in or API key. No extra config or token copying.
