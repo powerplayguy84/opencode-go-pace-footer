@@ -453,19 +453,19 @@ export default Plugin.define({
                       <span style={{ fg: remainingColor(row) }}>
                         <b>{row.label}</b>
                       </span>
-                      {"  "}
+                      {" "}
                       <For each={barRunsFor(row, dialogBarCells())}>
                         {(run) => <span style={{ fg: run.color }}>{run.text}</span>}
                       </For>
-                      {"  "}
+                      {" "}
                       <span style={{ fg: remainingColor(row) }}>
                         <b>{`${Math.round(row.remainingPct)}%`}</b>
                       </span>
                       <span style={{ fg: muted() }}>{" left"}</span>
-                      <span style={{ fg: faint() }}>{`  ·  resets in ${humanize(row.remaining)}`}</span>
+                      <span style={{ fg: faint() }}>{` · resets in ${humanize(row.remaining)}`}</span>
                     </text>
                     <text fg={muted()}>
-                      {`  ${Math.round(row.used)}% used · ${Math.round(row.elapsedPct)}% elapsed · `}
+                      {`${Math.round(row.used)}% used · ${Math.round(row.elapsedPct)}% elapsed · `}
                       <span style={{ fg: paceColor() }}>
                         <b>{paceLabel()}</b>
                       </span>
@@ -488,7 +488,7 @@ export default Plugin.define({
                       </Show>
                     </text>
                     <text fg={faint()}>
-                      {"  at current pace: "}
+                      {"at current pace: "}
                       <span style={{ fg: forecastView().color }}>{forecastView().text}</span>
                     </text>
                   </box>
