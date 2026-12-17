@@ -307,14 +307,14 @@ export default Plugin.define({
     })
 
     // Compact agy-style meter: full-height bars, filled = used, white ┃ = elapsed-time pace marker.
-    const barRunsFor = (row: Row, cellsCount: number) => {
+    const barRunsFor = (row: Row, cellsCount: number, showForecast = false) => {
       if (cellsCount <= 0) return []
       const usedCells = row.used > 0 ? Math.max(1, Math.round((row.used / 100) * cellsCount)) : 0
       const marker = Math.round((row.elapsedPct / 100) * cellsCount)
       const markerIndex = Math.max(0, Math.min(cellsCount - 1, marker))
       const forecast = forecastOf(row)
       const forecastIndex =
-        forecast.kind !== "early" && forecast.projected > 0
+        showForecast && forecast.kind !== "early" && forecast.projected > 0
           ? Math.max(0, Math.min(cellsCount - 1, Math.round((forecast.projected / 100) * cellsCount)))
           : -1
       const fillColor = remainingColor(row)
@@ -466,7 +466,7 @@ export default Plugin.define({
                         <b>{row.label}</b>
                       </span>
                       {" "}
-                      <For each={barRunsFor(row, dialogBarCells())}>
+                      <For each={barRunsFor(row, dialogBarCells(), true)}>
                         {(run) => <span style={{ fg: run.color }}>{run.text}</span>}
                       </For>
                       {" "}
